@@ -1,0 +1,15 @@
+%% Estado do quadrado (o mesmo diagrama da seção 4.6, doc/04_quadrados.md)
+%% Seta cheia = comando, chamada ou passo seguinte; seta tracejada = leitura ou gravação de arquivo ou do banco.
+flowchart TD
+    ini(["Módulo da lista MODULOS"]) --> pag{"Existe<br/>painel_credito/output/#lt;chave#gt;.html?"}
+    pag -->|"sim"| ePag["pagina<br/>● Atualizado em … · seta →<br/>abre a página na mesma aba"]
+    pag -->|"não"| temRel{"Tem relatorios?"}
+    temRel -->|"não"| eCons["construcao<br/>● Em construção, em cinza<br/>abre a ficha"]
+    temRel -->|"sim"| prox["Próximo caminho de relatorios<br/>a partir de painel_credito/"]
+    prox --> busca["glob do caminho<br/>só arquivos, sem pastas"]
+    busca --> quantos{"Quantos arquivos?"}
+    quantos -->|"nenhum"| resta{"Sobrou caminho<br/>na lista?"}
+    resta -->|"sim"| prox
+    resta -->|"não"| eSem["sem<br/>● Nenhum relatório gerado, em laranja<br/>abre a ficha: onde procurou e como gerar"]
+    quantos -->|"1"| eRel["relatorio<br/>● Atualizado em … · seta ↗<br/>abre numa aba nova"]
+    quantos -->|"2 ou mais"| eRels["relatorios<br/>● N relatórios · último em …<br/>abre a ficha com a lista,<br/>do mais recente ao mais antigo"]

@@ -1,0 +1,21 @@
+%% Eventos da página (JavaScript) (o mesmo diagrama da seção 6.8, doc/06_template.md)
+%% Seta cheia = comando, chamada ou passo seguinte; seta tracejada = leitura ou gravação de arquivo ou do banco.
+flowchart TD
+    carga(["A página abre"]) --> url["aplicarEndereco()<br/>#aba=#lt;chave#gt; abre a aba"]
+    carga --> cont["aplicarFiltros() de cada tabela<br/>com filtro: a contagem de linhas"]
+    clique(["Clique em qualquer lugar"]) --> esconde["Esconde o tooltip"]
+    esconde --> f1{"Dentro de um<br/>data-ficha?"}
+    f1 -->|"sim"| abre["abrirFicha(id)<br/>copia o #lt;template#gt;, abre a janela<br/>e põe o foco no ✕"]
+    f1 -->|"não"| f2{"Dentro de um<br/>data-ir?"}
+    f2 -->|"sim"| ir["mostrarAba(aba)<br/>e volta ao topo"]
+    f2 -->|"não"| f3{"Dentro de um data-filtra<br/>com data-campo?"}
+    f3 -->|"sim"| filtra["Liga ou desliga o valor<br/>no seletor da tabela<br/>e aplicarFiltros(tid)"]
+    f3 -->|"não"| f4{"No ✕ ou no<br/>fundo da ficha?"}
+    f4 -->|"sim"| fecha["fecharFicha()<br/>o foco volta a quem abriu"]
+    f4 -->|"não"| nada(["Nada a fazer"])
+    tecla(["Tecla"]) -->|"Esc"| fecha
+    tecla -->|"Enter ou Espaço<br/>num role=button"| clique
+    aba(["Clique num botão de aba"]) --> mostra["mostrarAba(aba)"]
+    th(["Clique no título<br/>de uma coluna"]) --> sort["sortTable(th)<br/>pelo data-v ou pelo texto<br/>vazios no fim · ▲ ▼"]
+    busca(["Busca ou seletor<br/>acima da tabela"]) --> af["aplicarFiltros(tid)<br/>esconde as linhas de fora<br/>e mostra n de N linhas"]
+    mouse(["Mouse sobre um data-tip"]) --> tt["Tooltip<br/>uma linha por quebra,<br/>a primeira em negrito"]

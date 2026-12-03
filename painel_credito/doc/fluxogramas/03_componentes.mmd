@@ -1,0 +1,15 @@
+%% Componentes e arquivos (o mesmo diagrama da seção 3.2, doc/03_arquitetura.md)
+%% Seta cheia = comando, chamada ou passo seguinte; seta tracejada = leitura ou gravação de arquivo ou do banco.
+flowchart LR
+    cli(["python painel_credito/src<br/>[--abrir]"]) --> main["src/__main__.py<br/>main(argv)"]
+    main --> gp["src/painel.py<br/>gerar_painel()"]
+    gp --> cfg["MODULOS<br/>a lista dos quadrados"]
+    gp --> tpl["src/template.py<br/>pagina · tabela · secao<br/>tag · link · ficha · icone"]
+    arqs[("Arquivos que os quadrados abrem<br/>painel_credito/output/#lt;chave#gt;.html<br/>output/performance_attribution_*.html<br/>taxa_media/output/...")] -.->|"existe? data?"| gp
+    gp -.->|"grava"| idx[("painel_credito/output/<br/>index.html")]
+    logo[("painel_credito/input/logo.png<br/>se existir")] -.-> tpl
+    novo["Módulo do painel<br/>painel_credito/src/#lt;chave#gt;.py"] --> tpl
+    novo -.->|"grava a página"| arqs
+    novo -->|"no fim"| gp
+    main -->|"--abrir"| nav(["Navegador"])
+    idx -.-> nav

@@ -1,0 +1,19 @@
+%% Ciclo de um módulo novo (o mesmo diagrama da seção 7.4, doc/07_modulo_novo.md)
+%% Seta cheia = comando, chamada ou passo seguinte; seta tracejada = leitura ou gravação de arquivo ou do banco.
+flowchart TD
+    inicio(["Definir o conteúdo do módulo<br/>abas, tabelas, cartões e a origem dos dados"]) --> lista["Entrada na lista MODULOS<br/>chave, titulo, descricao, icone, como_gerar"]
+    lista --> script["Script painel_credito/src/#lt;chave#gt;.py<br/>a partir do esqueleto"]
+    script --> dados{"De onde vêm<br/>os dados?"}
+    dados -->|"máquina do banco"| consulta["carregar(data_ref)<br/>sql_connection.query"]
+    db[("DBSX337")] -.->|"WITH (NOLOCK)"| consulta
+    dados -->|"--demo"| demo["carregar(data_ref, demo=True)<br/>dados sintéticos do script"]
+    consulta -->|"sem linhas: erro ou<br/>data sem dados"| erro(["[ERRO] no terminal, código 1<br/>a página anterior fica"])
+    consulta --> abas["montar_abas(linhas)<br/>componentes do template.py"]
+    demo --> abas
+    abas --> pg["template.pagina(TÍTULO, subtítulo, abas,<br/>voltar='index.html')"]
+    pg --> grava["template.gravar()"]
+    grava -.-> arq[("painel_credito/output/<br/>#lt;chave#gt;.html")]
+    grava --> gp["painel.gerar_painel()"]
+    arq -.->|"existe? data?"| gp
+    gp --> quadrado["O quadrado abre a página<br/>● Atualizado em … · seta →"]
+    quadrado --> confere(["Conferir no navegador<br/>janela larga e estreita,<br/>console sem erros"])

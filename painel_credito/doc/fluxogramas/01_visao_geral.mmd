@@ -1,0 +1,23 @@
+%% Dos dados ao navegador (o mesmo diagrama da seção 1.3, doc/01_visao_geral.md)
+%% Seta cheia = comando, chamada ou passo seguinte; seta tracejada = leitura ou gravação de arquivo ou do banco.
+flowchart LR
+    db[("DBSX337")]
+    subgraph FERR["Ferramentas que já existem"]
+        tm["taxa média<br/>python taxa_media --diario"]
+        at["attribution<br/>python attribution/perf.py #lt;fundo#gt;"]
+    end
+    subgraph MODS["Módulos do painel"]
+        mod["painel_credito/src/#lt;chave#gt;.py<br/>Peers e Setores<br/>Monitoramento · Carteira Diária (a construir)"]
+    end
+    db -.-> tm
+    db -.-> at
+    db -.-> mod
+    tm -.-> tmOut[("taxa_media/output/<br/>index.html")]
+    at -.-> atOut[("output/<br/>performance_attribution_*.html")]
+    mod -.-> modOut[("painel_credito/output/<br/>#lt;chave#gt;.html")]
+    cmd(["python painel_credito/src"]) --> pn["painel.py<br/>um quadrado por módulo<br/>da lista MODULOS"]
+    tmOut -.->|"existe? data?"| pn
+    atOut -.-> pn
+    modOut -.-> pn
+    pn -.-> idx[("painel_credito/output/<br/>index.html")]
+    idx -.-> nav(["Navegador<br/>abre do disco, sem servidor"])

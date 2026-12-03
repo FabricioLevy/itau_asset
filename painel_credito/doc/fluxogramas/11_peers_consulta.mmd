@@ -1,0 +1,21 @@
+%% A consulta do Peers e Setores (o mesmo diagrama da seção 11.3, doc/11_peers_setores.md)
+%% Seta cheia = comando, chamada ou passo seguinte; seta tracejada = leitura ou gravação de arquivo ou do banco.
+flowchart TD
+    ret[("FUNDOS_DADOS_RETORNO<br/>codigo_IAM_2 = 'PM' · tipo_iam = 'peers_mercado'<br/>a.* traz os retornos")]
+    cad[("FUNDOS_CADASTRO_FUNDOS<br/>PEER_CE · PEER_CE_MACRO · fundos_peers_ce")]
+    cotas[("Cota e PL na data<br/>CVM_FUNDOS_INDUSTRIA_COTA_PL_MOV<br/>RT2_AI6_IMM9820_EIF_001 · FUNDOS_COTAS_PL")]
+    niv[("Número-índice<br/>FUNDOS_DADOS_INDICES<br/>tbhh3025 (IDA-DI)")]
+    anb[("ANBIMA_FUNDOS_INDUSTRIA_CADASTRO<br/>nome · prazo de resgate · gestor")]
+    ret --> b1["Bloco 1 · os fundos<br/>peer do cadastro; sem cadastro, Dual · Abertos<br/>o CDI e o IDA-DI caem no Dual"]
+    ret --> b2["Blocos 2 a 12 · os índices de referência<br/>peer e macro escritos em cada bloco"]
+    cad -.-> b1
+    cotas -.-> b1
+    niv -.-> b1
+    niv -.-> b2
+    anb -.-> b1
+    b1 --> uni["union all dos 12 blocos<br/>VL_PATRIM_LIQ · FUNDO_NOME · prazo · PEER<br/>PEER_MACRO · VL_QUOTA · gestor · a.*"]
+    b2 --> uni
+    uni --> sel["select a.* e a captação<br/>fluxo_wtd ... fluxo_12m"]
+    flu[("FUNDOS_DADOS_FLUXOS<br/>acum_wtd ... acum_12m")] -.->|"left join por<br/>codigo_IAM_1, codigo_IAM_2 e date"| sel
+    sel --> filtro["where a.date = ... ou #gt;= ...<br/>posto pelo peers_setores.py"]
+    filtro --> py(["peers_setores.py"])

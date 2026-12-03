@@ -1,0 +1,26 @@
+%% Do banco à página (Peers e Setores) (o mesmo diagrama da seção 11.4, doc/11_peers_setores.md)
+%% Seta cheia = comando, chamada ou passo seguinte; seta tracejada = leitura ou gravação de arquivo ou do banco.
+flowchart TD
+    cmd(["python painel_credito/src/peers_setores.py<br/>[--data dd/mm/aaaa] [--demo]"]) --> demo{"--demo?"}
+    demo -->|"sim"| sint["dados_demo()<br/>3 dias úteis, 12 peers e 72 fundos inventados"]
+    demo -->|"não"| temData{"--data?"}
+    temData -->|"sim"| umaData["filtro: = a data pedida"]
+    temData -->|"não"| pre["Pré-consulta: as 10 datas mais recentes<br/>do FUNDOS_DADOS_RETORNO"]
+    pre --> dezDatas["filtro: #gt;= a mais antiga das 10"]
+    umaData --> sql["montar_sql(filtro)<br/>peers_setores.sql + where a.date ..."]
+    dezDatas --> sql
+    db[("DBSX337")] -.->|"WITH (NOLOCK)"| pre
+    db -.-> sql
+    sql --> linhas{"Trouxe linhas?"}
+    sint --> linhas
+    linhas -->|"não"| erro(["[ERRO] código 1<br/>a página anterior fica"])
+    linhas -->|"sim"| cols["colunas_retorno() e colunas_fluxo()<br/>quais colunas são retorno e captação"]
+    cols --> prep["preparar() e unificar_peers()<br/>índice, casa ou mercado · % · R$ mi"]
+    prep --> escolha["escolher_data()<br/>a mais recente com 90% dos fundos<br/>da data mais cheia"]
+    escolha --> agr["agrupar()<br/>peers por macro e nome<br/>índices primeiro, fundos por PL"]
+    agr --> rel["relatar()<br/>terminal: datas, colunas e avisos"]
+    rel --> abas["Abas RETORNO · CAPTAÇÃO · SOBRE<br/>template.pagina()"]
+    abas --> grava["template.gravar()"]
+    grava -.-> arq[("painel_credito/output/<br/>peers_setores.html")]
+    grava --> gp["painel.gerar_painel()"]
+    gp -.-> idx[("painel_credito/output/<br/>index.html")]

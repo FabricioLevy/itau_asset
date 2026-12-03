@@ -1,0 +1,25 @@
+%% Onde cada parte roda (o mesmo diagrama da seção 3.5, doc/03_arquitetura.md)
+%% Seta cheia = comando, chamada ou passo seguinte; seta tracejada = leitura ou gravação de arquivo ou do banco.
+flowchart LR
+    subgraph BANCO["Máquina com acesso ao DBSX337"]
+        db[("DBSX337")]
+        tm["python taxa_media --diario"]
+        at["python attribution/perf.py #lt;fundo#gt;"]
+        mods["módulos do painel<br/>painel_credito/src/#lt;chave#gt;.py"]
+        pn["python painel_credito/src<br/>por último"]
+        db -.-> tm
+        db -.-> at
+        db -.-> mods
+        tm --> pn
+        at --> pn
+        mods --> pn
+    end
+    subgraph SEMBANCO["Máquina sem acesso ao banco"]
+        demo["módulos com --demo"]
+        pn2["python painel_credito/src"]
+        st["Taxa Média e Attribution:<br/>nenhum relatório gerado<br/>as saídas ficam na máquina do banco"]
+        demo --> pn2
+        pn2 --> st
+    end
+    pn -.-> idx[("painel_credito/output/index.html")]
+    idx -.-> nav(["Navegador<br/>file://"])

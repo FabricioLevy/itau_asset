@@ -1,0 +1,20 @@
+%% Geração do painel (o mesmo diagrama da seção 5.1, doc/05_geracao.md)
+%% Seta cheia = comando, chamada ou passo seguinte; seta tracejada = leitura ou gravação de arquivo ou do banco.
+flowchart TD
+    cmd(["python painel_credito/src"]) --> main["main(argv)<br/>argparse: --abrir"]
+    main --> gp["gerar_painel(pasta_saida, modulos)<br/>sem modulos: a lista MODULOS"]
+    gp --> val{"_validar(modulos)<br/>chave, titulo e<br/>relatorios certos?"}
+    val -->|"não"| erro(["[ERRO] mensagem<br/>código de saída 1<br/>o index.html não muda"])
+    val -->|"sim"| cada["Para cada módulo:<br/>situacao(m) → estado e arquivos"]
+    cada --> quad["_quadrado()<br/>link ou botão: ícone, título,<br/>descrição e situação"]
+    cada --> fic["_ficha()<br/>#lt;template#gt; da ficha, só nos estados<br/>relatorios, sem e construcao"]
+    cada --> sob["_aba_sobre()<br/>como funciona e<br/>a tabela dos módulos"]
+    quad --> pg["template.pagina()<br/>cabeçalho · abas MÓDULOS e SOBRE<br/>rodapé · fichas · CSS e JavaScript"]
+    fic --> pg
+    sob --> pg
+    pg --> grava["template.gravar()"]
+    grava -.-> idx[("painel_credito/output/<br/>index.html")]
+    grava --> cons["Terminal: uma linha por quadrado<br/>e [OK] com o caminho"]
+    cons --> abrir{"--abrir?"}
+    abrir -->|"sim"| nav(["webbrowser.open<br/>abre o index.html"])
+    abrir -->|"não"| fim(["Fim"])

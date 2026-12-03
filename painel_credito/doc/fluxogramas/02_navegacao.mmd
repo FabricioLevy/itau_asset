@@ -1,0 +1,21 @@
+%% Navegação no painel (o mesmo diagrama da seção 2.4, doc/02_como_usar.md)
+%% Seta cheia = comando, chamada ou passo seguinte; seta tracejada = leitura ou gravação de arquivo ou do banco.
+flowchart TD
+    abrir(["Abre painel_credito/output/index.html"]) --> modulos["Aba MÓDULOS<br/>um quadrado por módulo"]
+    abrir -->|"endereço com #aba=sobre"| sobre
+    modulos -->|"botão SOBRE"| sobre["Aba SOBRE<br/>como funciona e<br/>a tabela dos módulos"]
+    sobre -->|"botão MÓDULOS"| modulos
+    modulos --> clique{"Clique ou Enter<br/>no quadrado"}
+    clique -->|"pagina · seta →"| pag["Página do módulo<br/>output/#lt;chave#gt;.html<br/>na mesma aba"]
+    clique -->|"relatorio · seta ↗"| rel["Relatório da outra ferramenta<br/>numa aba nova"]
+    clique -->|"relatorios"| lista["Ficha com a lista<br/>dos relatórios,<br/>o mais recente primeiro"]
+    clique -->|"sem"| sem["Ficha: onde o painel procurou<br/>e o comando que gera"]
+    clique -->|"construcao"| cons["Ficha: módulo<br/>em construção"]
+    lista -->|"clique num relatório"| rel
+    lista --> fechar{"✕, Esc ou<br/>clique fora"}
+    sem --> fechar
+    cons --> fechar
+    fechar --> foco["Fecha a ficha<br/>o foco volta ao quadrado"]
+    foco --> modulos
+    pag --> abas["Abas do módulo<br/>tabelas · filtros · cartões"]
+    abas -->|"botão ‹ PAINEL"| modulos
